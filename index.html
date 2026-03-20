@@ -43,6 +43,7 @@
             gap: 0.5rem;
             margin-bottom: 1.5rem;
             justify-content: center;
+            flex-wrap: wrap;
         }
 
         .view-toggle button {
@@ -61,6 +62,123 @@
         .view-toggle button:hover {
             background: #e94560;
             color: #fff;
+        }
+
+        /* Profile selector */
+        .profile-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-section h2 {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        .profiles-grid {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .profile-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #2a2a3e;
+            background: #1a1a2e;
+            color: #ccc;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .profile-btn:hover {
+            border-color: #e94560;
+            color: #fff;
+        }
+
+        .profile-btn.active {
+            border-color: #e94560;
+            background: #2a1028;
+            color: #fff;
+        }
+
+        .profile-btn .emoji {
+            font-size: 1.3rem;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-description {
+            display: none;
+            background: #1a1a2e;
+            border: 1px solid #2a2a3e;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #bbb;
+            text-align: center;
+        }
+
+        .profile-description.visible {
+            display: block;
+        }
+
+        .profile-description strong {
+            color: #e94560;
+        }
+
+        .apply-profile-btn {
+            display: inline-block;
+            margin-top: 0.75rem;
+            padding: 0.5rem 1.2rem;
+            background: #e94560;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .apply-profile-btn:hover {
+            background: #d63050;
+            transform: scale(1.03);
+        }
+
+        /* Recommended badge */
+        .session-card.recommended {
+            border-color: #f0c040;
+            box-shadow: 0 0 8px rgba(240, 192, 64, 0.15);
+        }
+
+        .reco-badge {
+            display: none;
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: #f0c040;
+            color: #1a1a00;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .session-card.recommended .reco-badge {
+            display: inline-block;
+        }
+
+        .session-card.selected .reco-badge {
+            display: none;
         }
 
         /* Time block */
@@ -315,29 +433,12 @@
             color: #fff;
         }
 
-        /* Conflict warning */
-        .conflict-warning {
-            display: none;
-            background: #5f2a1e;
-            color: #f2a36d;
-            padding: 0.5rem 0.75rem;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .conflict-warning.visible {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
         @media print {
             body { background: #fff; color: #000; }
             header { background: #fff; border-bottom: 2px solid #e94560; }
             header h1 { color: #000; }
             header p { color: #666; }
-            .view-toggle, .selection-counter, .print-btn { display: none !important; }
+            .view-toggle, .selection-counter, .print-btn, .profile-section { display: none !important; }
             .recap-item { background: #f9f9f9; border: 1px solid #ddd; }
             .recap-time .start { color: #e94560; }
             .recap-details .title { color: #000; }
@@ -350,6 +451,7 @@
             header h1 { font-size: 1.3rem; }
             .recap-item { flex-direction: column; gap: 0.5rem; }
             .recap-time { min-width: auto; text-align: left; }
+            .profile-btn { flex: 1; min-width: 140px; }
         }
     </style>
 </head>
@@ -366,8 +468,10 @@
         <button onclick="showView('recap')">📍 Mon récap</button>
     </div>
 
-    <div id="conflict-warning" class="conflict-warning">
-        ⚠️ <span id="conflict-text"></span>
+    <div class="profile-section" id="profile-section">
+        <h2>Quel est votre profil ?</h2>
+        <div class="profiles-grid" id="profiles-grid"></div>
+        <div class="profile-description" id="profile-description"></div>
     </div>
 
     <div id="program-view"></div>
@@ -465,16 +569,58 @@ const SCHEDULE = [
     }
 ];
 
+const PROFILES = {
+    nlp: {
+        emoji: "🧠",
+        name: "Expert NLP / IA",
+        description: "Vous êtes passionné(e) d'algorithmes, d'embeddings, de NLP et de reverse-engineering. Votre programme privilégie les talks les plus techniques sur le fonctionnement interne des LLMs et moteurs de recherche.",
+        picks: ["k1", "s1a", "s2b", "s3a", "s4a", "s5a", "s6a", "s7b"]
+    },
+    netlinking: {
+        emoji: "🔗",
+        name: "Expert Netlinking",
+        description: "Le maillage, les backlinks et l'autorité de domaine sont votre terrain de jeu. Votre programme cible les conférences sur le link building, l'analyse de médias et les stratégies de liens à l'ère du GEO.",
+        picks: ["k1", "s1b", "s2a", "s3b", "s4a", "s5c", "s6c", "s7a"]
+    },
+    content: {
+        emoji: "✍️",
+        name: "Rédacteur / Content",
+        description: "Vous créez du contenu et voulez comprendre comment écrire pour les humains ET les LLMs. Votre programme se concentre sur les stratégies de contenu, la visibilité dans les réponses IA et les retours d'expérience concrets.",
+        picks: ["k1", "s1c", "s2c", "s3b", "s4b", "s5c", "s6a", "s7b"]
+    },
+    strategy: {
+        emoji: "📊",
+        name: "Stratège SEO/GEO",
+        description: "Vous pilotez la stratégie digitale et devez arbitrer entre SEO, SEA et GEO. Votre programme allie vision stratégique, données marché et cas concrets pour prendre les bonnes décisions.",
+        picks: ["k1", "s1a", "s2c", "s3c", "s4b", "s5b", "s6b", "s7a"]
+    },
+    data: {
+        emoji: "🔬",
+        name: "Data & Expérimentation",
+        description: "Vous aimez les études chiffrées, les expérimentations et les analyses à grande échelle. Votre programme regroupe les talks les plus data-driven avec des méthodologies reproductibles.",
+        picks: ["k1", "s1a", "s2a", "s3a", "s4a", "s5c", "s6a", "s7b"]
+    },
+    curious: {
+        emoji: "👀",
+        name: "Curieux SEO/GEO",
+        description: "Vous découvrez l'univers du GEO ou souhaitez avoir une vue d'ensemble accessible. Votre programme mixe les meilleures introductions, les cas concrets les plus parlants et les talks les plus inspirants.",
+        picks: ["k1", "s1c", "s2a", "s3c", "s4b", "s5a", "s6a", "s7a"]
+    }
+};
+
 let selected = new Set();
+let activeProfile = null;
 
 // Restore from localStorage
 try {
     const saved = localStorage.getItem('seo-summit-selection');
     if (saved) selected = new Set(JSON.parse(saved));
+    activeProfile = localStorage.getItem('seo-summit-profile') || null;
 } catch(e) {}
 
 function save() {
     localStorage.setItem('seo-summit-selection', JSON.stringify([...selected]));
+    localStorage.setItem('seo-summit-profile', activeProfile || '');
 }
 
 function getSessionById(id) {
@@ -486,15 +632,6 @@ function getSessionById(id) {
     return null;
 }
 
-function getConflict(session) {
-    const block = SCHEDULE.find(b => b.sessions.some(s => s.id === session.id));
-    if (!block || block.type !== 'session') return null;
-    for (const s of block.sessions) {
-        if (s.id !== session.id && selected.has(s.id)) return s;
-    }
-    return null;
-}
-
 function toggleSession(id) {
     const session = getSessionById(id);
     if (!session || session.type === 'break') return;
@@ -502,7 +639,6 @@ function toggleSession(id) {
     if (selected.has(id)) {
         selected.delete(id);
     } else {
-        // Remove conflict from same time slot
         const block = SCHEDULE.find(b => b.sessions.some(s => s.id === id));
         if (block && block.type === 'session') {
             block.sessions.forEach(s => selected.delete(s.id));
@@ -516,8 +652,61 @@ function toggleSession(id) {
     updateCounter();
 }
 
+function selectProfile(profileKey) {
+    const desc = document.getElementById('profile-description');
+
+    if (activeProfile === profileKey) {
+        activeProfile = null;
+        desc.classList.remove('visible');
+        save();
+        renderProfiles();
+        renderProgram();
+        return;
+    }
+
+    activeProfile = profileKey;
+    const profile = PROFILES[profileKey];
+
+    desc.innerHTML = `${profile.description}<br><button class="apply-profile-btn" onclick="applyProfile('${profileKey}')">✨ Appliquer ce programme</button>`;
+    desc.classList.add('visible');
+
+    save();
+    renderProfiles();
+    renderProgram();
+}
+
+function applyProfile(profileKey) {
+    const profile = PROFILES[profileKey];
+    selected = new Set(profile.picks);
+    save();
+    renderProgram();
+    renderRecap();
+    updateCounter();
+
+    const desc = document.getElementById('profile-description');
+    desc.innerHTML = `<strong>Programme appliqué !</strong> ${selected.size} conférences sélectionnées. Vous pouvez ajuster manuellement en cliquant sur les cartes ci-dessous.`;
+
+    setTimeout(() => {
+        desc.classList.remove('visible');
+    }, 3000);
+}
+
+function renderProfiles() {
+    const container = document.getElementById('profiles-grid');
+    let html = '';
+    for (const [key, profile] of Object.entries(PROFILES)) {
+        const isActive = activeProfile === key ? ' active' : '';
+        html += `<button class="profile-btn${isActive}" onclick="selectProfile('${key}')">
+            <span class="emoji">${profile.emoji}</span>
+            ${profile.name}
+        </button>`;
+    }
+    container.innerHTML = html;
+}
+
 function renderProgram() {
     const container = document.getElementById('program-view');
+    const recommendedIds = activeProfile ? new Set(PROFILES[activeProfile].picks) : new Set();
     let html = '';
 
     for (const block of SCHEDULE) {
@@ -532,16 +721,19 @@ function renderProgram() {
             const isSelected = selected.has(session.id);
             const isBreak = block.type === 'break';
             const isKeynote = block.type === 'keynote';
+            const isRecommended = recommendedIds.has(session.id) && !isKeynote;
 
             let classes = 'session-card';
             if (isSelected) classes += ' selected';
             if (isKeynote) classes += ' keynote';
             if (isBreak) classes += ' break-card';
+            if (isRecommended && !isSelected) classes += ' recommended';
 
             const roomClass = session.roomId ? `room-${session.roomId}` : '';
             const roomTag = session.room ? `<span class="room-tag ${roomClass}">${session.room}</span>` : '';
 
             html += `<div class="${classes}" onclick="toggleSession('${session.id}')">
+                <span class="reco-badge">Recommandé</span>
                 ${roomTag}
                 <div class="session-title">${session.title}</div>
                 ${session.speaker ? `<div class="session-speaker">👤 <strong>${session.speaker}</strong></div>` : ''}
@@ -567,7 +759,7 @@ function renderRecap() {
         container.innerHTML = `<div class="recap-empty">
             <div class="icon">📋</div>
             <p>Aucune conférence sélectionnée.</p>
-            <p style="margin-top:0.5rem;font-size:0.85rem;">Cliquez sur les conférences dans le programme pour composer votre journée.</p>
+            <p style="margin-top:0.5rem;font-size:0.85rem;">Choisissez un profil ou cliquez sur les conférences dans le programme pour composer votre journée.</p>
         </div>`;
         return;
     }
@@ -607,20 +799,24 @@ function updateCounter() {
 function showView(view) {
     const btns = document.querySelectorAll('.view-toggle button');
     btns.forEach(b => b.classList.remove('active'));
+    const profileSection = document.getElementById('profile-section');
 
     if (view === 'program') {
         btns[0].classList.add('active');
         document.getElementById('program-view').style.display = '';
         document.getElementById('recap-view').classList.remove('visible');
+        profileSection.style.display = '';
     } else {
         btns[1].classList.add('active');
         document.getElementById('program-view').style.display = 'none';
         document.getElementById('recap-view').classList.add('visible');
+        profileSection.style.display = 'none';
         renderRecap();
     }
 }
 
 // Init
+renderProfiles();
 renderProgram();
 renderRecap();
 updateCounter();
