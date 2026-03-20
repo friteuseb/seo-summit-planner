@@ -5,31 +5,158 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mon Programme - SEO & GEO Summit 2026</title>
     <style>
+        :root {
+            --bg: #0f0f0f;
+            --bg-card: #1a1a2e;
+            --bg-card-selected: #1a1028;
+            --bg-break: #111;
+            --border: #2a2a3e;
+            --border-break: #333;
+            --text: #e0e0e0;
+            --text-title: #fff;
+            --text-muted: #888;
+            --text-speaker: #999;
+            --text-speaker-name: #ccc;
+            --text-desc: #bbb;
+            --accent: #e94560;
+            --accent-hover: #d63050;
+            --gold: #f0c040;
+            --header-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --header-subtitle: #aaa;
+            --disclaimer-bg: rgba(233, 69, 96, 0.1);
+            --disclaimer-border: rgba(233, 69, 96, 0.3);
+            --disclaimer-text: #bbb;
+            --btn-bg: #2a2a3e;
+            --btn-border: #444;
+            --btn-text: #ccc;
+            --profile-active-bg: #2a1028;
+            --profile-desc-bg: #1a1a2e;
+            --profile-desc-border: #2a2a3e;
+            --room-1-bg: #1e3a5f; --room-1-text: #6db3f2;
+            --room-2-bg: #3a1e5f; --room-2-text: #b36df2;
+            --room-3-bg: #1e5f3a; --room-3-text: #6df2b3;
+            --room-k-bg: #5f4a1e; --room-k-text: #f0c040;
+            --keynote-bg: #1a1a10;
+            --reco-shadow: rgba(240, 192, 64, 0.15);
+            --selected-shadow: rgba(233, 69, 96, 0.2);
+            --recap-bg: #1a1a2e;
+            --recap-speaker: #aaa;
+            --toggle-icon-filter: none;
+        }
+
+        [data-theme="light"] {
+            --bg: #f5f5f7;
+            --bg-card: #ffffff;
+            --bg-card-selected: #fef2f4;
+            --bg-break: #f0f0f2;
+            --border: #ddd;
+            --border-break: #ccc;
+            --text: #333;
+            --text-title: #111;
+            --text-muted: #888;
+            --text-speaker: #666;
+            --text-speaker-name: #333;
+            --text-desc: #555;
+            --accent: #e94560;
+            --accent-hover: #d63050;
+            --gold: #c9950a;
+            --header-bg: linear-gradient(135deg, #fff 0%, #f8f9ff 50%, #eef2ff 100%);
+            --header-subtitle: #666;
+            --disclaimer-bg: rgba(233, 69, 96, 0.06);
+            --disclaimer-border: rgba(233, 69, 96, 0.2);
+            --disclaimer-text: #666;
+            --btn-bg: #fff;
+            --btn-border: #ddd;
+            --btn-text: #555;
+            --profile-active-bg: #fef2f4;
+            --profile-desc-bg: #fff;
+            --profile-desc-border: #ddd;
+            --room-1-bg: #e8f1fb; --room-1-text: #2563a8;
+            --room-2-bg: #f0e8fb; --room-2-text: #7c3aed;
+            --room-3-bg: #e8fbe8; --room-3-text: #1a8a3a;
+            --room-k-bg: #fef3cd; --room-k-text: #956d00;
+            --keynote-bg: #fffde6;
+            --reco-shadow: rgba(201, 149, 10, 0.15);
+            --selected-shadow: rgba(233, 69, 96, 0.15);
+            --recap-bg: #fff;
+            --recap-speaker: #555;
+            --toggle-icon-filter: none;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #0f0f0f;
-            color: #e0e0e0;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
         }
 
         header {
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background: var(--header-bg);
             padding: 2rem;
             text-align: center;
-            border-bottom: 3px solid #e94560;
+            border-bottom: 3px solid var(--accent);
+            position: relative;
         }
 
         header h1 {
             font-size: 1.8rem;
-            color: #fff;
+            color: var(--text-title);
             margin-bottom: 0.3rem;
         }
 
         header p {
-            color: #aaa;
+            color: var(--header-subtitle);
             font-size: 0.95rem;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--btn-bg);
+            border: 1px solid var(--btn-border);
+            color: var(--btn-text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            max-width: 1100px;
+            margin: 1rem auto 0;
+            padding: 0.6rem 1rem;
+            background: var(--disclaimer-bg);
+            border: 1px solid var(--disclaimer-border);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: var(--disclaimer-text);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .disclaimer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .disclaimer a:hover {
+            text-decoration: underline;
         }
 
         .container {
@@ -48,9 +175,9 @@
 
         .view-toggle button {
             padding: 0.6rem 1.5rem;
-            border: 2px solid #e94560;
+            border: 2px solid var(--accent);
             background: transparent;
-            color: #e94560;
+            color: var(--accent);
             border-radius: 25px;
             cursor: pointer;
             font-size: 0.9rem;
@@ -60,7 +187,7 @@
 
         .view-toggle button.active,
         .view-toggle button:hover {
-            background: #e94560;
+            background: var(--accent);
             color: #fff;
         }
 
@@ -71,7 +198,7 @@
 
         .profile-section h2 {
             font-size: 1rem;
-            color: #aaa;
+            color: var(--text-muted);
             margin-bottom: 0.75rem;
             text-align: center;
         }
@@ -85,9 +212,9 @@
 
         .profile-btn {
             padding: 0.5rem 1rem;
-            border: 2px solid #2a2a3e;
-            background: #1a1a2e;
-            color: #ccc;
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-speaker-name);
             border-radius: 10px;
             cursor: pointer;
             font-size: 0.8rem;
@@ -96,14 +223,14 @@
         }
 
         .profile-btn:hover {
-            border-color: #e94560;
-            color: #fff;
+            border-color: var(--accent);
+            color: var(--text-title);
         }
 
         .profile-btn.active {
-            border-color: #e94560;
-            background: #2a1028;
-            color: #fff;
+            border-color: var(--accent);
+            background: var(--profile-active-bg);
+            color: var(--text-title);
         }
 
         .profile-btn .emoji {
@@ -114,14 +241,14 @@
 
         .profile-description {
             display: none;
-            background: #1a1a2e;
-            border: 1px solid #2a2a3e;
+            background: var(--profile-desc-bg);
+            border: 1px solid var(--profile-desc-border);
             border-radius: 10px;
             padding: 1rem;
             margin-top: 0.75rem;
             font-size: 0.85rem;
             line-height: 1.5;
-            color: #bbb;
+            color: var(--text-desc);
             text-align: center;
         }
 
@@ -130,14 +257,14 @@
         }
 
         .profile-description strong {
-            color: #e94560;
+            color: var(--accent);
         }
 
         .apply-profile-btn {
             display: inline-block;
             margin-top: 0.75rem;
             padding: 0.5rem 1.2rem;
-            background: #e94560;
+            background: var(--accent);
             color: #fff;
             border: none;
             border-radius: 20px;
@@ -148,14 +275,14 @@
         }
 
         .apply-profile-btn:hover {
-            background: #d63050;
+            background: var(--accent-hover);
             transform: scale(1.03);
         }
 
         /* Recommended badge */
         .session-card.recommended {
-            border-color: #f0c040;
-            box-shadow: 0 0 8px rgba(240, 192, 64, 0.15);
+            border-color: var(--gold);
+            box-shadow: 0 0 8px var(--reco-shadow);
         }
 
         .reco-badge {
@@ -163,7 +290,7 @@
             position: absolute;
             top: 0.5rem;
             right: 0.5rem;
-            background: #f0c040;
+            background: var(--gold);
             color: #1a1a00;
             font-size: 0.65rem;
             font-weight: 700;
@@ -194,7 +321,7 @@
         }
 
         .time-badge {
-            background: #e94560;
+            background: var(--accent);
             color: #fff;
             padding: 0.35rem 0.8rem;
             border-radius: 20px;
@@ -204,7 +331,7 @@
         }
 
         .time-label {
-            color: #888;
+            color: var(--text-muted);
             font-size: 0.85rem;
         }
 
@@ -216,8 +343,8 @@
 
         /* Session card */
         .session-card {
-            background: #1a1a2e;
-            border: 2px solid #2a2a3e;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
             border-radius: 12px;
             padding: 1rem;
             cursor: pointer;
@@ -226,22 +353,22 @@
         }
 
         .session-card:hover {
-            border-color: #e94560;
+            border-color: var(--accent);
             transform: translateY(-2px);
         }
 
         .session-card.selected {
-            border-color: #e94560;
-            background: #1a1028;
-            box-shadow: 0 0 15px rgba(233, 69, 96, 0.2);
+            border-color: var(--accent);
+            background: var(--bg-card-selected);
+            box-shadow: 0 0 15px var(--selected-shadow);
         }
 
         .session-card.selected::after {
-            content: '✓';
+            content: '\2713';
             position: absolute;
             top: 0.5rem;
             right: 0.5rem;
-            background: #e94560;
+            background: var(--accent);
             color: #fff;
             width: 24px;
             height: 24px;
@@ -254,17 +381,17 @@
         }
 
         .session-card.keynote {
-            border-color: #f0c040;
-            background: #1a1a10;
+            border-color: var(--gold);
+            background: var(--keynote-bg);
         }
 
         .session-card.keynote.selected {
-            box-shadow: 0 0 15px rgba(240, 192, 64, 0.3);
+            box-shadow: 0 0 15px var(--reco-shadow);
         }
 
         .session-card.break-card {
-            background: #111;
-            border-color: #333;
+            background: var(--bg-break);
+            border-color: var(--border-break);
             cursor: default;
             text-align: center;
             grid-column: 1 / -1;
@@ -272,7 +399,7 @@
 
         .session-card.break-card:hover {
             transform: none;
-            border-color: #333;
+            border-color: var(--border-break);
         }
 
         .room-tag {
@@ -286,26 +413,26 @@
             letter-spacing: 0.5px;
         }
 
-        .room-1 { background: #1e3a5f; color: #6db3f2; }
-        .room-2 { background: #3a1e5f; color: #b36df2; }
-        .room-3 { background: #1e5f3a; color: #6df2b3; }
-        .room-keynote { background: #5f4a1e; color: #f0c040; }
+        .room-1 { background: var(--room-1-bg); color: var(--room-1-text); }
+        .room-2 { background: var(--room-2-bg); color: var(--room-2-text); }
+        .room-3 { background: var(--room-3-bg); color: var(--room-3-text); }
+        .room-keynote { background: var(--room-k-bg); color: var(--room-k-text); }
 
         .session-title {
             font-size: 0.9rem;
             font-weight: 600;
             line-height: 1.4;
             margin-bottom: 0.5rem;
-            color: #fff;
+            color: var(--text-title);
         }
 
         .session-speaker {
             font-size: 0.8rem;
-            color: #999;
+            color: var(--text-speaker);
         }
 
         .session-speaker strong {
-            color: #ccc;
+            color: var(--text-speaker-name);
         }
 
         /* Recap panel */
@@ -332,14 +459,14 @@
             display: flex;
             gap: 1rem;
             padding: 1rem;
-            background: #1a1a2e;
+            background: var(--recap-bg);
             border-radius: 10px;
             margin-bottom: 0.75rem;
-            border-left: 4px solid #e94560;
+            border-left: 4px solid var(--accent);
         }
 
         .recap-item.keynote-recap {
-            border-left-color: #f0c040;
+            border-left-color: var(--gold);
         }
 
         .recap-time {
@@ -350,11 +477,11 @@
         .recap-time .start {
             font-size: 1.3rem;
             font-weight: 700;
-            color: #e94560;
+            color: var(--accent);
         }
 
         .recap-item.keynote-recap .recap-time .start {
-            color: #f0c040;
+            color: var(--gold);
         }
 
         .recap-time .end {
@@ -370,12 +497,12 @@
             font-weight: 600;
             font-size: 1rem;
             margin-bottom: 0.3rem;
-            color: #fff;
+            color: var(--text-title);
         }
 
         .recap-details .speaker {
             font-size: 0.85rem;
-            color: #aaa;
+            color: var(--recap-speaker);
             margin-bottom: 0.3rem;
         }
 
@@ -391,7 +518,7 @@
             position: fixed;
             bottom: 1.5rem;
             right: 1.5rem;
-            background: #e94560;
+            background: var(--accent);
             color: #fff;
             padding: 0.7rem 1.2rem;
             border-radius: 30px;
@@ -418,9 +545,9 @@
             align-items: center;
             gap: 0.4rem;
             padding: 0.5rem 1rem;
-            background: #2a2a3e;
-            border: 1px solid #444;
-            color: #ccc;
+            background: var(--btn-bg);
+            border: 1px solid var(--btn-border);
+            color: var(--btn-text);
             border-radius: 8px;
             cursor: pointer;
             font-size: 0.85rem;
@@ -429,21 +556,41 @@
         }
 
         .print-btn:hover {
-            background: #3a3a4e;
-            color: #fff;
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
         }
 
         @media print {
-            body { background: #fff; color: #000; }
-            header { background: #fff; border-bottom: 2px solid #e94560; }
-            header h1 { color: #000; }
-            header p { color: #666; }
-            .view-toggle, .selection-counter, .print-btn, .profile-section { display: none !important; }
-            .recap-item { background: #f9f9f9; border: 1px solid #ddd; }
-            .recap-time .start { color: #e94560; }
-            .recap-details .title { color: #000; }
-            .recap-details .speaker { color: #333; }
+            body { background: #fff !important; color: #000 !important; }
+            header { background: #fff !important; border-bottom: 2px solid #e94560; }
+            header h1 { color: #000 !important; }
+            header p { color: #666 !important; }
+            .view-toggle, .selection-counter, .print-btn, .profile-section, .theme-toggle, .disclaimer { display: none !important; }
+            .recap-item { background: #f9f9f9 !important; border: 1px solid #ddd; }
+            .recap-time .start { color: #e94560 !important; }
+            .recap-details .title { color: #000 !important; }
+            .recap-details .speaker { color: #333 !important; }
             .session-card, .time-block { break-inside: avoid; }
+            footer { display: none !important; }
         }
 
         @media (max-width: 640px) {
@@ -452,15 +599,21 @@
             .recap-item { flex-direction: column; gap: 0.5rem; }
             .recap-time { min-width: auto; text-align: left; }
             .profile-btn { flex: 1; min-width: 140px; }
+            .theme-toggle { top: 0.5rem; right: 0.5rem; width: 34px; height: 34px; font-size: 0.95rem; }
         }
     </style>
 </head>
 <body>
 
 <header>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Changer le thème">🌙</button>
     <h1>SEO & GEO Summit 2026</h1>
     <p>Parc des Princes — Composez votre programme personnalisé</p>
 </header>
+
+<div class="disclaimer">
+    Outil personnel non officiel — créé pour vous aider à choisir vos conférences et organiser votre journée. Les suggestions par profil sont indicatives. Pour le programme officiel, rendez-vous sur <a href="https://seo-summit.com/#schedule" target="_blank" rel="noopener">seo-summit.com</a>
+</div>
 
 <div class="container">
     <div class="view-toggle">
@@ -485,6 +638,10 @@
 <div id="counter" class="selection-counter" onclick="showView('recap')">
     <span id="counter-text"></span> → Voir mon récap
 </div>
+
+<footer>
+    Outil non officiel réalisé par <a href="https://cyril-wolfangel.com" target="_blank" rel="noopener">Cyril Wolfangel</a> — Données issues du programme public du <a href="https://seo-summit.com" target="_blank" rel="noopener">SEO & GEO Summit</a>
+</footer>
 
 <script>
 const SCHEDULE = [
@@ -610,13 +767,26 @@ const PROFILES = {
 
 let selected = new Set();
 let activeProfile = null;
+let currentTheme = 'dark';
 
 // Restore from localStorage
 try {
     const saved = localStorage.getItem('seo-summit-selection');
     if (saved) selected = new Set(JSON.parse(saved));
     activeProfile = localStorage.getItem('seo-summit-profile') || null;
+    currentTheme = localStorage.getItem('seo-summit-theme') || 'dark';
 } catch(e) {}
+
+function applyTheme(theme) {
+    currentTheme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('theme-toggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('seo-summit-theme', theme);
+}
+
+function toggleTheme() {
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+}
 
 function save() {
     localStorage.setItem('seo-summit-selection', JSON.stringify([...selected]));
@@ -816,6 +986,7 @@ function showView(view) {
 }
 
 // Init
+applyTheme(currentTheme);
 renderProfiles();
 renderProgram();
 renderRecap();
