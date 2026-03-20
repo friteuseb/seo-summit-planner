@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Programme - SEO & GEO Summit 2026</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 3px solid #e94560;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 0.3rem;
+        }
+
+        header p {
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .view-toggle button {
+            padding: 0.6rem 1.5rem;
+            border: 2px solid #e94560;
+            background: transparent;
+            color: #e94560;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .view-toggle button.active,
+        .view-toggle button:hover {
+            background: #e94560;
+            color: #fff;
+        }
+
+        /* Time block */
+        .time-block {
+            margin-bottom: 1.5rem;
+        }
+
+        .time-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .time-badge {
+            background: #e94560;
+            color: #fff;
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .time-label {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .sessions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 0.75rem;
+        }
+
+        /* Session card */
+        .session-card {
+            background: #1a1a2e;
+            border: 2px solid #2a2a3e;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .session-card:hover {
+            border-color: #e94560;
+            transform: translateY(-2px);
+        }
+
+        .session-card.selected {
+            border-color: #e94560;
+            background: #1a1028;
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.2);
+        }
+
+        .session-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: #e94560;
+            color: #fff;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .session-card.keynote {
+            border-color: #f0c040;
+            background: #1a1a10;
+        }
+
+        .session-card.keynote.selected {
+            box-shadow: 0 0 15px rgba(240, 192, 64, 0.3);
+        }
+
+        .session-card.break-card {
+            background: #111;
+            border-color: #333;
+            cursor: default;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        .session-card.break-card:hover {
+            transform: none;
+            border-color: #333;
+        }
+
+        .room-tag {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .room-1 { background: #1e3a5f; color: #6db3f2; }
+        .room-2 { background: #3a1e5f; color: #b36df2; }
+        .room-3 { background: #1e5f3a; color: #6df2b3; }
+        .room-keynote { background: #5f4a1e; color: #f0c040; }
+
+        .session-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .session-speaker {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .session-speaker strong {
+            color: #ccc;
+        }
+
+        /* Recap panel */
+        .recap-panel {
+            display: none;
+        }
+
+        .recap-panel.visible {
+            display: block;
+        }
+
+        .recap-empty {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .recap-empty .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .recap-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: #1a1a2e;
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid #e94560;
+        }
+
+        .recap-item.keynote-recap {
+            border-left-color: #f0c040;
+        }
+
+        .recap-time {
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .recap-time .start {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #e94560;
+        }
+
+        .recap-item.keynote-recap .recap-time .start {
+            color: #f0c040;
+        }
+
+        .recap-time .end {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .recap-details {
+            flex: 1;
+        }
+
+        .recap-details .title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+            color: #fff;
+        }
+
+        .recap-details .speaker {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 0.3rem;
+        }
+
+        .recap-details .room {
+            font-size: 0.8rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        /* Counter */
+        .selection-counter {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: #e94560;
+            color: #fff;
+            padding: 0.7rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 100;
+            display: none;
+        }
+
+        .selection-counter:hover {
+            transform: scale(1.05);
+        }
+
+        .selection-counter.visible {
+            display: block;
+        }
+
+        /* Print */
+        .print-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 1rem;
+            background: #2a2a3e;
+            border: 1px solid #444;
+            color: #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .print-btn:hover {
+            background: #3a3a4e;
+            color: #fff;
+        }
+
+        /* Conflict warning */
+        .conflict-warning {
+            display: none;
+            background: #5f2a1e;
+            color: #f2a36d;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .conflict-warning.visible {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        @media print {
+            body { background: #fff; color: #000; }
+            header { background: #fff; border-bottom: 2px solid #e94560; }
+            header h1 { color: #000; }
+            header p { color: #666; }
+            .view-toggle, .selection-counter, .print-btn { display: none !important; }
+            .recap-item { background: #f9f9f9; border: 1px solid #ddd; }
+            .recap-time .start { color: #e94560; }
+            .recap-details .title { color: #000; }
+            .recap-details .speaker { color: #333; }
+            .session-card, .time-block { break-inside: avoid; }
+        }
+
+        @media (max-width: 640px) {
+            .sessions-grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 1.3rem; }
+            .recap-item { flex-direction: column; gap: 0.5rem; }
+            .recap-time { min-width: auto; text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SEO & GEO Summit 2026</h1>
+    <p>Parc des Princes — Composez votre programme personnalisé</p>
+</header>
+
+<div class="container">
+    <div class="view-toggle">
+        <button class="active" onclick="showView('program')">📋 Programme</button>
+        <button onclick="showView('recap')">📍 Mon récap</button>
+    </div>
+
+    <div id="conflict-warning" class="conflict-warning">
+        ⚠️ <span id="conflict-text"></span>
+    </div>
+
+    <div id="program-view"></div>
+
+    <div id="recap-view" class="recap-panel">
+        <button class="print-btn" onclick="window.print()">🖨️ Imprimer mon programme</button>
+        <div id="recap-content"></div>
+    </div>
+</div>
+
+<div id="counter" class="selection-counter" onclick="showView('recap')">
+    <span id="counter-text"></span> → Voir mon récap
+</div>
+
+<script>
+const SCHEDULE = [
+    {
+        time: "09:00", end: "09:30", type: "keynote", label: "KEYNOTE",
+        sessions: [
+            { id: "k1", title: "Search Everywhere Optimization: The Next Wave of Search", speaker: "Neil Patel", room: "Salon des Princes", roomId: "keynote" }
+        ]
+    },
+    {
+        time: "09:40", end: "10:10", type: "session", label: "SESSION 1",
+        sessions: [
+            { id: "s1a", title: "Comment automatiser ses process et gagner en productivité avec l'IA : assistants, workflows et agents IA", speaker: "Louis Graffeuil", room: "Salle 1 — Salon des Princes", roomId: "1" },
+            { id: "s1b", title: "Link Building in 2026: How Editorial Links Are Actually Earned", speaker: "Itamar Blauer", room: "Salle 2 — Salon Orsay", roomId: "2" },
+            { id: "s1c", title: "GEO — Du contenu à la croissance : bâtir une marque de référence à l'ère de l'IA", speaker: "Joan Burkovic", room: "Salle 3 — Salon Louvre", roomId: "3" }
+        ]
+    },
+    {
+        time: "10:10", end: "11:20", type: "break", label: "PAUSE",
+        sessions: [
+            { id: "break1", title: "Pause : RDV Experts & Networking", speaker: "", room: "", roomId: "" }
+        ]
+    },
+    {
+        time: "11:20", end: "11:50", type: "session", label: "SESSION 2",
+        sessions: [
+            { id: "s2a", title: "Du SEO au GEO : la recherche a-t-elle déjà changé ? Étude nationale exclusive OpinionWay – SEO.fr & Yooda", speaker: "Mikaël Priol", room: "Salle 1 — Salon des Princes", roomId: "1" },
+            { id: "s2b", title: "The Retrieval Bottleneck: Why Your AI Strategy is Still a Search Strategy", speaker: "Dawn Anderson", room: "Salle 2 — Salon Orsay", roomId: "2" },
+            { id: "s2c", title: "Faire muter son SEO/GEO en Stratégie Global Search & Business-first ?", speaker: "Alban Renard", room: "Salle 3 — Salon Louvre", roomId: "3" }
+        ]
+    },
+    {
+        time: "12:00", end: "12:30", type: "session", label: "SESSION 3",
+        sessions: [
+            { id: "s3a", title: "GEO en 2026 : 10 pratiques clés révélées par 11 études Ahrefs", speaker: "Si Quan Ong", room: "Salle 1 — Salon des Princes", roomId: "1" },
+            { id: "s3b", title: "Constater sa visibilité IA c'est bien, agir c'est mieux : 10 pratiques qui influencent vraiment les réponses", speaker: "J. Bismuth & O. de Segonzac", room: "Salle 2 — Salon Orsay", roomId: "2" },
+            { id: "s3c", title: "GEO — Retour d'expérience Cdiscount : apparaître dans les carrousels produits ChatGPT", speaker: "A. D'Agrain & I. Khouader", room: "Salle 3 — Salon Louvre", roomId: "3" }
+        ]
+    },
+    {
+        time: "12:30", end: "14:20", type: "break", label: "DÉJEUNER",
+        sessions: [
+            { id: "break2", title: "Déjeuner & Networking", speaker: "", room: "", roomId: "" }
+        ]
+    },
+    {
+        time: "14:20", end: "14:50", type: "session", label: "SESSION 4",
+        sessions: [
+            { id: "s4a", title: "Embeddings : démultipliez la puissance de votre SEO & GEO (Méthode FOX 🦊)", speaker: "Olivier Duffez", room: "Salle 1 — Salon des Princes", roomId: "1" },
+            { id: "s4b", title: "GEO : comment être visible dans les LLM dès demain tout en faisant avancer votre SEO ? Conseils pratiques pour influencer les LLM", speaker: "Maxime Doki-Thonon", room: "Salle 2 — Salon Orsay", roomId: "2" },
+            { id: "s4c", title: "Le contenu à l'ère des LLMs", speaker: "K. Le Moal & M. Chapon", room: "Salle 3 — Salon Louvre", roomId: "3" }
+        ]
+    },
+    {
+        time: "15:00", end: "15:30", type: "session", label: "SESSION 5",
+        sessions: [
+            { id: "s5a", title: "🚜 J'ai reverse-engineeré l'algorithme LinkedIn : voici TOUT ce que vous ne devez pas savoir !", speaker: "Sylvain Peyronnet", room: "Salle 1 — Salon des Princes", roomId: "1" },
+            { id: "s5b", title: "SEO, SEA, GEO : comment arbitrer quand tout est prioritaire", speaker: "François Dragon", room: "Salle 2 — Salon Orsay", roomId: "2" },
+            { id: "s5c", title: "J'ai fait 1 million de requêtes LLM en 2026. Votre marque n'apparaît pas.", speaker: "Jacky Giang", room: "Salle 3 — Salon Louvre", roomId: "3" }
+        ]
+    },
+    {
+        time: "15:40", end: "16:40", type: "break", label: "PAUSE",
+        sessions: [
+            { id: "break3", title: "Pause : RDV Experts & Networking", speaker: "", room: "", roomId: "" }
+        ]
+    },
+    {
+        time: "16:50", end: "17:20", type: "session", label: "SESSION 6",
+        sessions: [
+            { id: "s6a", title: "On a créé 3 marques fictives pour tenter de manipuler les LLMs : Top ou Flop ?", speaker: "E. Bobiet & M. Bour", room: "Salle 1 — Salon des Princes", roomId: "1" },
+            { id: "s6b", title: "Le SEO chirurgical grâce à la data", speaker: "J. Coquet & P. Ribeaucourt", room: "Salle 2 — Salon Orsay", roomId: "2" },
+            { id: "s6c", title: "100 000 médias analysés : arrêtez de linker n'importe où", speaker: "É. Boniface & J. Zakoïan", room: "Salle 3 — Salon Louvre", roomId: "3" }
+        ]
+    },
+    {
+        time: "17:30", end: "18:00", type: "session", label: "SESSION 7",
+        sessions: [
+            { id: "s7a", title: "De la synergie SEO/SEA au GEO : maximiser sa visibilité à l'ère des LLMs", speaker: "A. Le Saux & N. Plantelin", room: "Salle 1 — Salon des Princes", roomId: "1" },
+            { id: "s7b", title: "Drive revenue by mastering AI Search Optimization", speaker: "Gijs De Groot", room: "Salle 2 — Salon Orsay", roomId: "2" }
+        ]
+    }
+];
+
+let selected = new Set();
+
+// Restore from localStorage
+try {
+    const saved = localStorage.getItem('seo-summit-selection');
+    if (saved) selected = new Set(JSON.parse(saved));
+} catch(e) {}
+
+function save() {
+    localStorage.setItem('seo-summit-selection', JSON.stringify([...selected]));
+}
+
+function getSessionById(id) {
+    for (const block of SCHEDULE) {
+        for (const s of block.sessions) {
+            if (s.id === id) return { ...s, time: block.time, end: block.end, type: block.type };
+        }
+    }
+    return null;
+}
+
+function getConflict(session) {
+    const block = SCHEDULE.find(b => b.sessions.some(s => s.id === session.id));
+    if (!block || block.type !== 'session') return null;
+    for (const s of block.sessions) {
+        if (s.id !== session.id && selected.has(s.id)) return s;
+    }
+    return null;
+}
+
+function toggleSession(id) {
+    const session = getSessionById(id);
+    if (!session || session.type === 'break') return;
+
+    if (selected.has(id)) {
+        selected.delete(id);
+    } else {
+        // Remove conflict from same time slot
+        const block = SCHEDULE.find(b => b.sessions.some(s => s.id === id));
+        if (block && block.type === 'session') {
+            block.sessions.forEach(s => selected.delete(s.id));
+        }
+        selected.add(id);
+    }
+
+    save();
+    renderProgram();
+    renderRecap();
+    updateCounter();
+}
+
+function renderProgram() {
+    const container = document.getElementById('program-view');
+    let html = '';
+
+    for (const block of SCHEDULE) {
+        html += `<div class="time-block">`;
+        html += `<div class="time-header">
+            <span class="time-badge">${block.time} → ${block.end}</span>
+            <span class="time-label">${block.label}</span>
+        </div>`;
+        html += `<div class="sessions-grid">`;
+
+        for (const session of block.sessions) {
+            const isSelected = selected.has(session.id);
+            const isBreak = block.type === 'break';
+            const isKeynote = block.type === 'keynote';
+
+            let classes = 'session-card';
+            if (isSelected) classes += ' selected';
+            if (isKeynote) classes += ' keynote';
+            if (isBreak) classes += ' break-card';
+
+            const roomClass = session.roomId ? `room-${session.roomId}` : '';
+            const roomTag = session.room ? `<span class="room-tag ${roomClass}">${session.room}</span>` : '';
+
+            html += `<div class="${classes}" onclick="toggleSession('${session.id}')">
+                ${roomTag}
+                <div class="session-title">${session.title}</div>
+                ${session.speaker ? `<div class="session-speaker">👤 <strong>${session.speaker}</strong></div>` : ''}
+            </div>`;
+        }
+
+        html += `</div></div>`;
+    }
+
+    container.innerHTML = html;
+}
+
+function renderRecap() {
+    const container = document.getElementById('recap-content');
+
+    const selectedSessions = SCHEDULE
+        .flatMap(block => block.sessions
+            .filter(s => selected.has(s.id))
+            .map(s => ({ ...s, time: block.time, end: block.end, type: block.type }))
+        );
+
+    if (selectedSessions.length === 0) {
+        container.innerHTML = `<div class="recap-empty">
+            <div class="icon">📋</div>
+            <p>Aucune conférence sélectionnée.</p>
+            <p style="margin-top:0.5rem;font-size:0.85rem;">Cliquez sur les conférences dans le programme pour composer votre journée.</p>
+        </div>`;
+        return;
+    }
+
+    let html = '';
+    for (const s of selectedSessions) {
+        const isKeynote = s.type === 'keynote';
+        const roomClass = s.roomId ? `room-${s.roomId}` : '';
+        html += `<div class="recap-item ${isKeynote ? 'keynote-recap' : ''}">
+            <div class="recap-time">
+                <div class="start">${s.time}</div>
+                <div class="end">→ ${s.end}</div>
+            </div>
+            <div class="recap-details">
+                <div class="title">${s.title}</div>
+                ${s.speaker ? `<div class="speaker">👤 ${s.speaker}</div>` : ''}
+                ${s.room ? `<span class="room ${roomClass}">${s.room}</span>` : ''}
+            </div>
+        </div>`;
+    }
+
+    container.innerHTML = html;
+}
+
+function updateCounter() {
+    const count = selected.size;
+    const counter = document.getElementById('counter');
+    const text = document.getElementById('counter-text');
+    if (count > 0) {
+        counter.classList.add('visible');
+        text.textContent = `${count} conférence${count > 1 ? 's' : ''}`;
+    } else {
+        counter.classList.remove('visible');
+    }
+}
+
+function showView(view) {
+    const btns = document.querySelectorAll('.view-toggle button');
+    btns.forEach(b => b.classList.remove('active'));
+
+    if (view === 'program') {
+        btns[0].classList.add('active');
+        document.getElementById('program-view').style.display = '';
+        document.getElementById('recap-view').classList.remove('visible');
+    } else {
+        btns[1].classList.add('active');
+        document.getElementById('program-view').style.display = 'none';
+        document.getElementById('recap-view').classList.add('visible');
+        renderRecap();
+    }
+}
+
+// Init
+renderProgram();
+renderRecap();
+updateCounter();
+</script>
+
+</body>
+</html>
